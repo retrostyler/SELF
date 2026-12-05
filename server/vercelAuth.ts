@@ -14,7 +14,8 @@ export function getSession() {
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
     createTableIfMissing: false,
-    ttl: sessionTtl,
+    ttl: sessionTtl / 1000,
+    pruneSessionInterval: process.env.VERCEL ? false : 900,
     tableName: "sessions",
   });
 
@@ -63,11 +64,11 @@ export async function setupAuth(app: Express) {
             const userId = ADMIN_ID;
             await storage.upsertUser({
               id: userId,
-              email: "admin@portfolio.local",
+              email: "admin-v2@portfolio.local",
               firstName: "Admin",
               lastName: "User",
             });
-            return done(null, { id: userId, username, email: "admin@portfolio.local" });
+            return done(null, { id: userId, username, email: "admin-v2@portfolio.local" });
           } else {
             return done(null, false, { message: "Invalid credentials" });
           }

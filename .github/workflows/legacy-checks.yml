@@ -14,3 +14,5 @@ jobs:
       - run: npm ci
       - run: npx --no-install tsx --test tests/admin-policy.test.ts
       - run: npm run build
+      - run: npm run test:deployment
+      - run: npx --no-install esbuild api/index.ts --platform=node --packages=external --bundle --format=esm --outfile=/tmp/self-api.mjs
