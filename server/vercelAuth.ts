@@ -6,6 +6,7 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
+import { ADMIN_ID, adminEnabled, validAdmin } from "./adminPolicy";
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
@@ -47,8 +48,7 @@ export async function setupAuth(app: Express) {
 
   // Local authentication strategy for development/demo
   // In production on Vercel, integrate with Google/GitHub OAuth
-  const DEMO_USERNAME = "admin";
-  const DEMO_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+  // No default credentials. Existing sessions issued to the retired identity are rejected.
 
   passport.use(
     "local",
@@ -59,8 +59,8 @@ export async function setupAuth(app: Express) {
       },
       async (username: string, password: string, done: any) => {
         try {
-          if (username === DEMO_USERNAME && password === DEMO_PASSWORD) {
-            const userId = "admin-user-001";
+          if (validAdmin(username, password, process.env.ADMIN_PASSWORD)) {
+            const userId = ADMIN_ID;
             await storage.upsertUser({
               id: userId,
               email: "admin@portfolio.local",
@@ -84,6 +84,7 @@ export async function setupAuth(app: Express) {
 
   passport.deserializeUser(async (id: string, done) => {
     try {
+      if (id !== ADMIN_ID || !adminEnabled(process.env.ADMIN_PASSWORD)) return done(null, false);
       const user = await storage.getUser(id);
       done(null, user);
     } catch (error) {
@@ -102,13 +103,17 @@ export async function setupAuth(app: Express) {
       if (err) {
         return res.status(500).json({ message: "Logout failed" });
       }
-      res.json({ message: "Logged out successfully" });
+      req.session.destroy((error) => {
+        if (error) return res.status(500).json({ message: "Logout failed" });
+        res.clearCookie("connect.sid");
+        res.json({ message: "Logged out successfully" });
+      });
     });
   });
 }
 
 export const isAuthenticated: RequestHandler = (req, res, next) => {
-  if (req.isAuthenticated()) {
+  if (req.isAuthenticated() && (req.user as { id?: string })?.id === ADMIN_ID && adminEnabled(process.env.ADMIN_PASSWORD)) {
     next();
   } else {
     res.status(401).json({ message: "Not authenticated" });
