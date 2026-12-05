@@ -20,7 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -37,7 +37,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const projects = await storage.getAllProjects();
       res.json(projects);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -50,7 +50,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(project);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -60,7 +60,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const experiences = await storage.getAllExperiences();
       res.json(experiences);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -70,7 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const skills = await storage.getAllSkills();
       res.json(skills);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -80,7 +80,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const leadership = await storage.getAllLeadership();
       res.json(leadership);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -90,7 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const content = await storage.getSiteContent();
       res.json(content || {});
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -104,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -120,7 +120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -129,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const project = await storage.updateProject(req.params.id, req.body);
       res.json(project);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -138,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteProject(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -152,7 +152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -161,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const experience = await storage.updateExperience(req.params.id, req.body);
       res.json(experience);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteExperience(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -184,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -193,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const skill = await storage.updateSkill(req.params.id, req.body);
       res.json(skill);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -202,7 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteSkill(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -216,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -225,7 +225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const leadership = await storage.updateLeadership(req.params.id, req.body);
       res.json(leadership);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -234,7 +234,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteLeadership(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -244,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const content = await storage.updateSiteContent(req.body);
       res.json(content);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -254,7 +254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const submissions = await storage.getAllContactSubmissions();
       res.json(submissions);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -263,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.markContactAsRead(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
@@ -272,7 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteContactSubmission(req.params.id);
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: "Request failed" });
     }
   });
 
